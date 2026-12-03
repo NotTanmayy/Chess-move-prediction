@@ -1,0 +1,3 @@
+Model,Top_1_Overall,Top_3_Overall,Top_5_Overall,Top_1_Covered,Top_3_Covered,Top_5_Covered,Coverage
+Bigram,7.63,15.66,20.19,7.63,15.66,20.19,100.0
+Trigram,9.42,16.2,19.38,13.95,23.99,28.71,67.52
