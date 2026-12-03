@@ -1,29 +1,27 @@
 # Comparative Analysis of Bigram and Trigram Statistical Models for Human Chess Move Prediction
 
-This project compares two statistical language-model approaches—Bigram and Trigram models—for predicting human chess moves from sequences of previous moves.
+This project compares Bigram and Trigram statistical models for predicting human chess moves from preceding move sequences.
 
 ## Research objective
 
-The goal is to compare how much predictive information is captured by the immediately preceding move (Bigram) versus the two preceding moves (Trigram), using human chess games from the 1000–1099 Elo rating range.
+The experiment compares the predictive value of the immediately preceding move (Bigram) with the two preceding moves (Trigram), using human chess games in the 1000–1099 Elo rating range.
 
 ## Dataset
 
-The experiment uses the **Maia KDD Testing Set** from the Chess and Machine Learning (CSSLab), University of Toronto.
+The project uses the **Maia KDD Testing Set** from CSSLab, University of Toronto. The source dataset is not included in this repository. Obtain it from its original source and follow its applicable terms before using it.
 
-The project filters games so that both players have Elo ratings from **1000 through 1099**. The retained move-level dataset contains:
+Both players must have Elo ratings from **1000 through 1099**. The filtered dataset used for the reported experiment contains:
 
 - **9,793 games**
 - **545,834 move records**
-- Columns: `game_id`, `move_ply`, `move`, `board`, `active_elo`, `opponent_elo`, and `time_control`
+- Retained columns: \`game_id\`, \`move_ply\`, \`move\`, \`board\`, \`active_elo\`, \`opponent_elo\`, and \`time_control\`
 
 The data was validated for missing values and move-index ordering. It was split by whole game into training and test sets using an 80:20 split and random seed 42:
 
 - Training: 7,834 games
 - Test: 1,959 games
 
-### Dataset access
-
-The source data is not included in this repository. Obtain it from the original CSSLab/Maia KDD Testing Set source and follow its applicable terms. Place the downloaded source file(s) in `data/raw data/` before running the preparation scripts. Do not commit the original dataset or generated move-level CSV files unless redistribution permission is confirmed.
+Put the source file named \`maia-chess-testing-set.csv.bz2\` in \`data/raw data/\`. Generated CSV files belong in \`data/processed data/\` and are intentionally excluded from Git.
 
 ## Models
 
@@ -47,16 +45,9 @@ P(m_t \mid m_{t-2},m_{t-1}) =
 {\sum_j C(m_{t-2},m_{t-1},m_j)}
 \]
 
-## Evaluation
+## Results
 
-The models are compared on the same test positions. The reported measures are:
-
-- **Top-1 accuracy:** whether the most likely predicted move is the actual move.
-- **Top-3 accuracy:** whether the actual move appears among the three highest-ranked predictions.
-- **Top-5 accuracy:** whether the actual move appears among the five highest-ranked predictions.
-- **Coverage:** the proportion of evaluated positions for which the model has a previously observed context.
-
-### Current fair-comparison results
+Both models are compared on the same test positions. The measures are Top-1, Top-3, and Top-5 accuracy, plus context coverage.
 
 | Metric | Bigram | Trigram |
 |---|---:|---:|
@@ -68,34 +59,58 @@ The models are compared on the same test positions. The reported measures are:
 | Top-3 accuracy on covered contexts | 15.66% | 23.99% |
 | Top-5 accuracy on covered contexts | 20.19% | 28.71% |
 
-These values are the recorded results of the current experiment. Re-run the evaluation scripts to reproduce them after placing the source dataset in the expected location.
+### Prediction accuracy
 
-## Important limitation
+![Bigram and Trigram prediction accuracy](results/accuracy_comparison.svg)
 
-The models use sequences of consecutive UCI moves as statistical tokens. They do not evaluate the full chess position when ranking predictions, and they do not enforce chess move legality. Unseen contexts are not handled by a smoothing or backoff strategy in the current implementation. Results should therefore be interpreted as a comparison of move-sequence transition models, not as a complete legal chess engine or a board-aware move predictor.
+### Model coverage
 
-## Project layout
+![Bigram and Trigram model coverage](results/coverage_comparison.svg)
 
-```text
-.
-├── data/
-│   ├── raw data/          # Downloaded source data (not committed)
-│   └── processed data/    # Generated CSV data (not committed)
-├── src/                   # Python source scripts
-├── results/               # Evaluation tables and plots
-└── README.md
-```
+These are the recorded results of the current experiment. The fair comparison is produced by \`src/compare_statistical_models.py\`. The script \`src/generate_results.py\` currently writes the recorded summary values to CSV and generates PNG charts; it does not automatically read the evaluation script's console output.
 
 ## Running the project
 
-The exact script sequence and command examples will be finalized once the source scripts are added to this repository. The project uses Python and Matplotlib for result visualizations. Some data-processing steps may also require the chess-related Python dependency used by the scripts.
+Use Python and install the dependencies from the repository root:
 
-## Reproducibility notes
+\`\`\`bash
+pip install -r requirements.txt
+\`\`\`
 
-- The game-level train/test split uses random seed 42.
-- Keep all moves from a game in the same split to avoid leakage between training and testing.
-- The final comparison evaluates both models on the same test positions.
-- Do not compare the standalone preliminary Bigram and Trigram runs; use the shared-position comparison for the reported model comparison.
+Place \`maia-chess-testing-set.csv.bz2\` inside \`data/raw data/\`, then run the main experiment scripts from the repository root in this order:
+
+\`\`\`bash
+python src/inspect_dataset.py
+python src/check_rating_groups.py
+python src/prepare_dataset.py
+python src/verify_dataset.py
+python src/split_dataset.py
+python src/compare_statistical_models.py
+python src/generate_results.py
+\`\`\`
+
+The first two inspection scripts are optional. The standalone scripts \`src/evaluate_bigram.py\` and \`src/evaluate_trigram.py\` evaluate each model separately; use \`src/compare_statistical_models.py\` for the fair, same-position comparison reported above.
+
+## Additional exploratory scripts
+
+\`src/process_pgn.py\`, \`src/bigram_model.py\`, and \`src/trigram_model.py\` are an earlier small PGN-based prototype. They expect a sample PGN file at \`data/raw data/sample.pgn\` and are separate from the Maia KDD dataset experiment.
+
+## Limitations
+
+The models use sequences of consecutive UCI moves as statistical tokens. They do not evaluate the full board position when ranking predictions and do not enforce chess move legality. The current implementation has no smoothing or backoff for unseen contexts. Therefore, the results describe move-sequence transition models, not a complete legal chess engine or a board-aware move predictor.
+
+## Project structure
+
+\`\`\`text
+.
+├── data/
+│   ├── raw data/          # Source dataset (not committed)
+│   └── processed data/    # Generated CSV files (not committed)
+├── src/                   # Python scripts
+├── results/               # Comparison table and charts
+├── requirements.txt
+└── README.md
+\`\`\`
 
 ## References
 
