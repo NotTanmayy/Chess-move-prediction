@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Downloaded source datasets and generated tabular data
+/data/raw data/*.csv
+/data/raw data/*.csv.*
+/data/raw data/*.pgn
+/data/processed data/*.csv
+/data/processed data/*.csv.*
+
+# Local experiment caches
+*.log
